@@ -85,7 +85,7 @@ func StartServer(reload bool) {
 				return
 			}
 
-			buf := make([]byte, 1024)
+			buf := make([]byte, 1500)
 			n, addr, err := conn.ReadFrom(buf)
 			if err != nil || n < 5 {
 				continue

@@ -20,12 +20,13 @@ type LoginInfo struct {
 	DeviceAuthenticated bool
 	Restricted          bool
 	OpenHost            bool
+	LoginTicket         string
 	session             *Session
 }
 
 var logins = map[uint32]*LoginInfo{}
 
-func Login(profileID uint32, gameCode string, inGameName string, consoleFriendCode uint64, fcGame string, publicIP string, needsExploit bool, deviceAuthenticated bool, restricted bool, openHost bool) {
+func Login(profileID uint32, gameCode string, inGameName string, consoleFriendCode uint64, fcGame string, publicIP string, needsExploit bool, deviceAuthenticated bool, restricted bool, openHost bool, loginTicket string) {
 	mutex.Lock()
 	defer mutex.Unlock()
 
@@ -40,6 +41,7 @@ func Login(profileID uint32, gameCode string, inGameName string, consoleFriendCo
 		DeviceAuthenticated: deviceAuthenticated,
 		Restricted:          restricted,
 		OpenHost:            openHost,
+		LoginTicket:         loginTicket,
 		session:             nil,
 	}
 }

@@ -123,6 +123,9 @@ func setSessionData(moduleName string, addr net.Addr, sessionId uint32, payload 
 	newPID, newPIDValid := payload["dwc_pid"]
 	delete(payload, "dwc_pid")
 
+	loginTicket := payload["wwfc_lt"]
+	delete(payload, "wwfc_lt")
+
 	lookupAddr := makeLookupAddr(addr.String())
 
 	// Moving into performing operations on the session data, so lock the mutex
@@ -149,6 +152,16 @@ func setSessionData(moduleName string, addr net.Addr, sessionId uint32, payload 
 			ReservationID:   0,
 			messageMutex:    &deadlock.Mutex{},
 			messageAckWaker: &sleep.Waker{},
+		}
+	}
+
+	// The dwc_pid is only trusted with the matching GPCM login ticket
+	if newPIDValid {
+		profileID, err := strconv.ParseUint(newPID, 10, 32)
+		login := logins[uint32(profileID)]
+		if err != nil || login == nil || login.LoginTicket == "" || login.LoginTicket != loginTicket {
+			logging.Error(moduleName, "ignored dwc_pid without a valid login ticket:", aurora.Cyan(newPID))
+			return Session{}, false
 		}
 	}
 

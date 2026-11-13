@@ -96,27 +96,29 @@ func heartbeat(moduleName string, conn net.PacketConn, addr net.UDPAddr, buffer 
 		return
 	}
 
-	if len(unknowns) > 0 {
-		// Try to login using the first unknown as a profile ID
-		// This makes it possible to execute the exploit on the client sooner
+	// todo: disabled to fix pid related exploit, re-enable once upstream gets fix (we dont use anyways)
 
-		mutex.Lock()
-		sessionPtr, sessionExists := sessions[lookupAddr]
-		if !sessionExists {
-			mutex.Unlock()
-			logging.Error(moduleName, "Session not found")
-			return
-		}
+	// if len(unknowns) > 0 {
+	// 	// Try to login using the first unknown as a profile ID
+	// 	// This makes it possible to execute the exploit on the client sooner
 
-		if sessionPtr.login == nil {
-			profileId := unknowns[0]
-			logging.Info(moduleName, "Attempting to use unknown as profile ID", aurora.Cyan(profileId))
-			sessionPtr.setProfileID(moduleName, profileId, "")
-		}
+	// 	mutex.Lock()
+	// 	sessionPtr, sessionExists := sessions[lookupAddr]
+	// 	if !sessionExists {
+	// 		mutex.Unlock()
+	// 		logging.Error(moduleName, "Session not found")
+	// 		return
+	// 	}
 
-		session = *sessionPtr
-		mutex.Unlock()
-	}
+	// 	if sessionPtr.login == nil {
+	// 		profileId := unknowns[0]
+	// 		logging.Info(moduleName, "Attempting to use unknown as profile ID", aurora.Cyan(profileId))
+	// 		sessionPtr.setProfileID(moduleName, profileId, "")
+	// 	}
+
+	// 	session = *sessionPtr
+	// 	mutex.Unlock()
+	// }
 
 	if !session.Authenticated || noIP {
 		sendChallenge(conn, addr, session, lookupAddr)
